@@ -18,6 +18,7 @@ import { genres } from "./genres";
 import { help } from "./help";
 import { home } from "./home";
 import { lists } from "./lists";
+import { mybest } from "./mybest";
 import { nav } from "./nav";
 import { profile } from "./profile";
 import { releases } from "./releases";
@@ -37,6 +38,7 @@ export function dict(locale: Locale) {
     help: help[locale],
     home: home[locale],
     lists: lists[locale],
+    mybest: mybest[locale],
     nav: nav[locale],
     profile: profile[locale],
     releases: releases[locale],

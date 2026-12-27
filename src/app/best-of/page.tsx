@@ -11,6 +11,7 @@ import { genreLabel } from "@/lib/dict";
 import { orderByPopularity } from "@/lib/popularity";
 import { i18n } from "@/lib/t";
 import { fmt } from "@/lib/i18n";
+import { rokDomyslny } from "@/lib/moj-best";
 
 /** Tytuł w zakładce też idzie w języku czytelnika. */
 export async function generateMetadata(): Promise<Metadata> {
@@ -74,6 +75,15 @@ export default async function BestOfPage({ searchParams }: { searchParams: Promi
           {years.map((yy) => (
             <Link key={yy.year} href={`?rok=${yy.year}`} className={`chip whitespace-nowrap ${yy.year === year ? "chip-on" : ""}`}>{yy.label}</Link>
           ))}
+        </div>
+        {/* Własne listy użytkowników i ranking z nich — rok, który się układa. */}
+        <div className="mt-4 flex flex-col gap-1 text-sm">
+          <Link href={`/moj-best?rok=${rokDomyslny()}`} className="text-muted underline hover:text-accent2">
+            {fmt(t.mybest.linkMine, { rok: rokDomyslny() })}
+          </Link>
+          <Link href={`/best-of/uzytkownicy?rok=${rokDomyslny()}`} className="text-muted underline hover:text-accent2">
+            {t.mybest.linkUsers}
+          </Link>
         </div>
       </BestFilters>
     </>

@@ -9,8 +9,9 @@ import { ScreenHelp } from "@/components/screen-help";
 import { currentUser } from "@/lib/auth";
 import { albumSentiment, commentTree, getMyLists, likeCount, listsWith, ratingAverages, ratingSummary, wDoPosluchania } from "@/lib/user-data";
 import { AddToList } from "@/components/add-to-list";
+import { MAKS, mojBest, rokDomyslny } from "@/lib/moj-best";
 import { DoPosluchania } from "@/components/do-posluchania";
-import { toggleFavorite, toggleLike } from "@/app/actions";
+import { bestDodajAction, toggleFavorite, toggleLike } from "@/app/actions";
 import { LinksRow, ReviewLinks } from "@/components/links";
 import { getExternalRatings } from "@/lib/externalRatings";
 import { dbSafe } from "@/lib/db-safe";
@@ -150,6 +151,12 @@ export default async function AlbumPage({
         wDoPosluchania(user.id, "ALBUM", mbid).catch(() => false),
       ])
     : [[] as Awaited<ReturnType<typeof getMyLists>>, [] as string[], false];
+  // „Do mojego best of" — tylko przy płytach z roku, który właśnie się układa,
+  // albo gdy płyta już na tej liście jest (wtedy pokazujemy jej miejsce).
+  const rokBest = rokDomyslny();
+  const mojBestRoku = user ? await mojBest(user.id, rokBest).catch(() => []) : [];
+  const miejsceWBest = mojBestRoku.findIndex((p) => p.mbid === mbid) + 1;
+  const pokazBest = !!user && (miejsceWBest > 0 || (rokNajwczesniejszy === rokBest && mojBestRoku.length < MAKS));
   const otherRatingsS = await dbSafe(ratingAverages("ALBUM", others.map((a) => a.mbid)), new Map<string, { avg: number; count: number }>());
   const otherRatings = otherRatingsS.value;
   const dbDown = summaryS.failed || treeS.failed || likedS.failed || likesS.failed || otherRatingsS.failed;
@@ -318,6 +325,19 @@ export default async function AlbumPage({
                   t={{ add: t.lists.laterAdd, on: t.lists.laterOn, remove: t.lists.laterRemove }}
                 />
               )}
+              {pokazBest &&
+                (miejsceWBest > 0 ? (
+                  <Link href={`/moj-best?rok=${rokBest}`} className="btn btn-warn">
+                    {fmt(t.mybest.onList, { rok: rokBest, miejsce: miejsceWBest })}
+                  </Link>
+                ) : (
+                  <form action={bestDodajAction}>
+                    <input type="hidden" name="rok" value={rokBest} />
+                    <input type="hidden" name="mbid" value={mbid} />
+                    <input type="hidden" name="label" value={`${album.artistText} – ${album.title}`} />
+                    <button className="btn">{fmt(t.mybest.addButton, { rok: rokBest })}</button>
+                  </form>
+                ))}
               {user && (
                 <AddToList
                   type="ALBUM"

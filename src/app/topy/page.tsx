@@ -6,6 +6,8 @@ import { getFavoriteArtists, getLikedAlbums, getUserLocale, myRatings } from "@/
 import { najczesciejGrani, najczesciejGranePlyty } from "@/lib/grane";
 import { Kafelki } from "@/components/kafelki";
 import { i18n } from "@/lib/t";
+import { fmt } from "@/lib/i18n";
+import { rokDomyslny } from "@/lib/moj-best";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await i18n();
@@ -46,6 +48,11 @@ export default async function TopyPage() {
       <header>
         <h1 className="text-4xl">{t.nav.myTops}</h1>
         <p className="mt-2 max-w-2xl text-sm text-text2">{t.nav.topsIntro}</p>
+        <p className="mt-3 text-sm">
+          <Link href={`/moj-best?rok=${rokDomyslny()}`} className="underline hover:text-accent2">
+            {fmt(t.mybest.linkMine, { rok: rokDomyslny() })}
+          </Link>
+        </p>
       </header>
 
       {pusto && <p className="card text-sm text-muted">{t.nav.topsEmpty}</p>}

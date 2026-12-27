@@ -767,3 +767,51 @@ export async function setSharingAction(formData: FormData) {
   await ud.setSharingProfile(u.id, String(formData.get("nick") ?? ""), formData.get("discoverable") === "1");
   revalidatePath("/ja");
 }
+
+// ---------- mój best of roku ----------
+
+/**
+ * Dodanie, usunięcie i przestawienie płyty na „Moim best of". Rok i płyta
+ * przychodzą z formularza; rok sprawdzamy wzorcem, płytę jako UUID.
+ */
+const rokBest = z.string().regex(/^20\d{2}$/);
+
+function odswiezBest(rok: string, id?: string) {
+  revalidatePath("/moj-best");
+  revalidatePath(`/moj-best?rok=${rok}`);
+  revalidatePath("/best-of/uzytkownicy");
+  if (id) revalidatePath(`/album/${id}`);
+}
+
+export async function bestDodajAction(formData: FormData) {
+  const u = await requireUser();
+  const rok = rokBest.parse(formData.get("rok"));
+  const id = mbid.parse(formData.get("mbid"));
+  const label = String(formData.get("label") ?? "").slice(0, 300);
+  const { i18n } = await import("@/lib/t");
+  const { fmt } = await import("@/lib/i18n");
+  const { t } = await i18n();
+  const { dodajDoBest } = await import("@/lib/moj-best");
+  await dodajDoBest(u.id, rok, id, label, fmt(t.mybest.listTitle, { rok }));
+  odswiezBest(rok, id);
+}
+
+export async function bestUsunAction(formData: FormData) {
+  const u = await requireUser();
+  const rok = rokBest.parse(formData.get("rok"));
+  const id = mbid.parse(formData.get("mbid"));
+  const { usunZBest } = await import("@/lib/moj-best");
+  await usunZBest(u.id, rok, id);
+  odswiezBest(rok, id);
+}
+
+export async function bestPrzesunAction(formData: FormData) {
+  const u = await requireUser();
+  const rok = rokBest.parse(formData.get("rok"));
+  const id = mbid.parse(formData.get("mbid"));
+  const o = String(formData.get("o") ?? "");
+  const na = Number(formData.get("na") ?? "");
+  const { przesunWBest } = await import("@/lib/moj-best");
+  await przesunWBest(u.id, rok, id, Number.isFinite(na) && na > 0 ? { na } : { o: o === "-1" ? -1 : 1 });
+  odswiezBest(rok, id);
+}

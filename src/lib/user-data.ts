@@ -355,7 +355,8 @@ export async function getMyLists(userId: string) {
     })
     .from(schema.lists)
     .leftJoin(schema.listItems, eq(schema.listItems.listId, schema.lists.id))
-    .where(eq(schema.lists.userId, userId))
+    // Listy „best of roku" mają własną stronę (/moj-best) — to nie są podróże.
+    .where(and(eq(schema.lists.userId, userId), sql`coalesce(${schema.lists.slot}, '') not like 'best-%'`))
     .groupBy(schema.lists.id)
     .orderBy(desc(schema.lists.updatedAt));
   // „Do posłuchania" zawsze na górze: to jest kolejka, po którą się tu wraca,
