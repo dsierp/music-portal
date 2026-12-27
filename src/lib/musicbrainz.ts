@@ -602,7 +602,29 @@ export function tenSamTytul(zMb: string, szukany: string): boolean {
   const a = goly(zMb), b = goly(szukany);
   if (a === b) return true;
   const ab = bezNawiasow(zMb), bb = bezNawiasow(szukany);
-  return !!ab && !!bb && (ab === bb || ab.includes(bb) || bb.includes(ab));
+  if (!ab || !bb) return false;
+  if (ab === bb) return true;
+  return zawieraTytul(ab, bb) || zawieraTytul(bb, ab);
+}
+
+/**
+ * „Krótszy tytuł siedzi w dłuższym" — ale tylko CAŁYMI SŁOWAMI i nie wtedy,
+ * gdy różnica to numer części.
+ *
+ * Gołe `includes` robiło z „Epitaphe III" płytę „Epitaphe I" („epitaphe i"
+ * siedzi w „epitaphe iii"), a sortowanie po dacie wybierało najstarszą —
+ * kafelek „Ostatnio" prowadził na zupełnie inną płytę. Tak samo „Epitaphe"
+ * łapałoby „Epitaphe II". Seria to różne płyty, nie dopisek wydawcy.
+ */
+function zawieraTytul(dluzszy: string, krotszy: string): boolean {
+  if (dluzszy.length <= krotszy.length) return false;
+  const d = ` ${dluzszy} `, k = ` ${krotszy} `;
+  const i = d.indexOf(k);
+  if (i < 0) return false;
+  const reszta = (d.slice(0, i) + " " + d.slice(i + k.length)).trim();
+  // Sama liczba albo liczebnik rzymski w reszcie = inna część serii.
+  if (/^(\d+|[ivxlcdm]+|part \S+|vol \S+|volume \S+|chapter \S+|pt \S+)$/.test(reszta)) return false;
+  return true;
 }
 
 export async function searchAlbums(query: string, limit = 20): Promise<AlbumSummary[]> {

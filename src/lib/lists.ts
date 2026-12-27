@@ -102,8 +102,19 @@ export const FLAG_LABELS: Record<string, string> = { ep: "EP", comp: "kompilacja
  * najnowszych dat, ile poproszono, i wszystkie sekcje z tych dat — blok
  * niemetalowy zawsze pod swoim piątkiem, nie zamiast niego.
  */
+/**
+ * Stara zapowiedź (kind friday) nie żyje obok pełnego tygodnia (kind week) na
+ * ten sam piątek. Import tylko dopisuje, więc zostawała w bazie i podmieniała
+ * płytę tygodnia (11.12: Justice zamiast Void Sector Zero) — a poza filtrem
+ * gatunków karta znikała.
+ */
+function bezStarychZapowiedzi<T extends { kind: string; sortDate: Date }>(secs: T[]): T[] {
+  const tygodnie = new Set(secs.filter((s) => s.kind === "week").map((s) => s.sortDate.getTime()));
+  return secs.filter((s) => !(s.kind === "friday" && tygodnie.has(s.sortDate.getTime())));
+}
+
 export async function latestSections(limit = 2, opcje: { tylkoWydane?: boolean } = {}) {
-  const wszystkie = await db.select().from(schema.releaseSections).orderBy(desc(schema.releaseSections.sortDate), asc(schema.releaseSections.kind));
+  const wszystkie = bezStarychZapowiedzi(await db.select().from(schema.releaseSections).orderBy(desc(schema.releaseSections.sortDate), asc(schema.releaseSections.kind)));
   /**
    * `tylkoWydane` — dla strony głównej.
    *
@@ -131,7 +142,7 @@ export async function latestSections(limit = 2, opcje: { tylkoWydane?: boolean }
 }
 
 export async function allSections() {
-  return db.select().from(schema.releaseSections).orderBy(desc(schema.releaseSections.sortDate), asc(schema.releaseSections.kind));
+  return bezStarychZapowiedzi(await db.select().from(schema.releaseSections).orderBy(desc(schema.releaseSections.sortDate), asc(schema.releaseSections.kind)));
 }
 
 export async function releasesFor(sectionIds: string[]) {

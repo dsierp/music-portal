@@ -23,6 +23,10 @@ test("sito: tytuł z dopiskiem w nawiasie to ten sam tytuł", () => {
   assert.equal(tenSamTytul("Blackwater Park", "Blackwater Park (Remastered)"), true);
   assert.equal(tenSamTytul("Blackwater Park", "blackwater park"), true);
 
+  // Seria to różne płyty: „Epitaphe III" prowadziło na „Epitaphe I".
+  assert.equal(tenSamTytul("Epitaphe I", "Epitaphe III"), false);
+  assert.equal(tenSamTytul("Epitaphe", "Epitaphe II"), false);
+  assert.equal(tenSamTytul("Epitaphe III", "Epitaphe III"), true);
   assert.equal(tenSamTytul("Covers II", "Innern"), false);
   assert.equal(tenSamTytul("Watershed", "Deliverance"), false);
 });
